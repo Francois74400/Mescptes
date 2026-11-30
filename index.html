@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mes Comptes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Mes Comptes</title>
+<style>
+  :root{
+    --bg:#f4f6f7; --card:#fff; --ink:#1d2a30; --muted:#6b7a80; --line:#e2e7ea;
+    --brand:#1f4e5f; --brand2:#2f6f85; --green:#1e8a4c; --red:#c0392b; --amber:#b9770e;
+    --radius:12px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#12181b; --card:#1b2428; --ink:#e6ecef; --muted:#93a3a9; --line:#2a363b;
+      --brand:#3b8aa3; --brand2:#4fa3bd; --green:#3ec27a; --red:#ef6b5b; --amber:#e0a43a; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;
+    padding-bottom:env(safe-area-inset-bottom)}
+  header{background:var(--brand);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  header h1{margin:0;font-size:1.2rem;font-weight:650}
+  header small{opacity:.8}
+  nav{display:flex;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  nav button{flex:1;border:0;background:none;padding:13px 6px;font-size:.95rem;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+  nav button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  nav .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-left:5px;vertical-align:middle}
+  main{max-width:820px;margin:0 auto;padding:14px}
+  section{display:none} section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .spread{justify-content:space-between}
+  .grow{flex:1}
+  .btn{border:0;border-radius:9px;padding:10px 14px;font-size:.95rem;cursor:pointer;background:var(--brand);color:#fff;font-weight:550}
+  .btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+  .btn.green{background:var(--green)} .btn.red{background:var(--red)}
+  .btn.small{padding:7px 10px;font-size:.85rem}
+  .accs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+  .acc{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;cursor:pointer}
+  .acc.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand) inset}
+  .acc .n{font-size:.9rem;color:var(--muted)} .acc .b{font-size:1.15rem;font-weight:650;margin-top:4px}
+  .acc.add{display:flex;align-items:center;justify-content:center;color:var(--brand);font-weight:600;border-style:dashed}
+  .pos{color:var(--green)} .neg{color:var(--red)} .muted{color:var(--muted)} .amber{color:var(--amber)}
+  .big{font-size:1.6rem;font-weight:700}
+  .ops{list-style:none;margin:0;padding:0}
+  .ops li{display:flex;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+  .ops li:last-child{border-bottom:0}
+  .ops .d{width:52px;font-size:.8rem;color:var(--muted);flex-shrink:0}
+  .ops .l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .ops .l small{display:block;color:var(--muted);font-size:.78rem}
+  .ops .a{font-weight:600;white-space:nowrap}
+  .tag{display:inline-block;font-size:.7rem;padding:2px 6px;border-radius:6px;background:var(--line);color:var(--muted);margin-left:4px}
+  .tag.ok{background:rgba(30,138,76,.15);color:var(--green)} .tag.wait{background:rgba(185,119,14,.15);color:var(--amber)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+  .stat .n{font-size:.8rem;color:var(--muted)} .stat .v{font-size:1.15rem;font-weight:650;margin-top:4px}
+  .stat.main{border-color:var(--brand);background:rgba(47,111,133,.08)}
+  select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+  label.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:.95rem}
+  label.chk input{width:auto}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  dialog{border:0;border-radius:14px;padding:0;width:min(480px,94vw);background:var(--card);color:var(--ink);max-height:92vh}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  dialog form{padding:16px}
+  dialog h2{margin:0 0 6px;font-size:1.15rem}
+  .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  .actions .left{margin-right:auto}
+  .box{background:var(--bg);border-radius:9px;padding:10px;margin-top:12px}
+  .empty{text-align:center;color:var(--muted);padding:24px 8px}
+  .warn{background:rgba(185,119,14,.13);border:1px solid var(--amber);color:var(--ink);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:.9rem}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{flex:1;border:0;background:var(--card);padding:9px;font:inherit;color:var(--muted);cursor:pointer}
+  .seg button.on.c{background:var(--green);color:#fff} .seg button.on.d{background:var(--red);color:#fff}
+  ol.steps{padding-left:20px;line-height:1.55} ol.steps li{margin-bottom:4px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.9rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:90vw}
+  .toast.on{opacity:1}
+  .fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;font-size:1.8rem;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.25);display:none}
+  @media (max-width:520px){ .hide-m{display:none} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mes Comptes</h1>
+  <small id="hdrDevice"></small>
+</header>
+<nav>
+  <button data-tab="comptes" class="on">Comptes</button>
+  <button data-tab="sante">Santé</button>
+  <button data-tab="synchro">Synchro<span id="syncDot"></span></button>
+</nav>
+
+<main>
+  <div id="storageWarn" class="warn" style="display:none"></div>
+  <div id="iosHint" class="warn" style="display:none">📱 Sur iPhone, installez l'application : touchez <b>Partager</b> <span style="font-size:1.1em">⎋</span> puis <b>« Sur l'écran d'accueil »</b>, et ouvrez-la ensuite depuis son icône. C'est indispensable pour que vos données soient conservées.</div>
+
+  <!-- ============ COMPTES ============ -->
+  <section id="tab-comptes" class="on">
+    <div class="accs" id="accList"></div>
+    <div id="accDetail"></div>
+  </section>
+
+  <!-- ============ SANTÉ ============ -->
+  <section id="tab-sante">
+    <div class="row spread" style="margin-bottom:12px">
+      <div class="row">
+        <select id="hYear" style="width:auto"></select>
+        <select id="hPerson" style="width:auto"></select>
+      </div>
+      <button class="btn" id="hAdd">+ Dépense santé</button>
+    </div>
+    <div class="stats" id="hStats"></div>
+    <div class="card" style="padding:6px 10px"><ul class="ops" id="hList"></ul></div>
+  </section>
+
+  <!-- ============ SYNCHRO ============ -->
+  <section id="tab-synchro">
+    <div class="card">
+      <h3 style="margin-top:0">Synchroniser le PC et le téléphone</h3>
+      <p class="muted" style="margin-top:0">Rien ne passe par Internet. Les deux appareils s'échangent un <b>fichier chiffré</b> (protégé par un mot de passe que vous choisissez). Les données sont <b>fusionnées</b> : vous pouvez saisir des opérations sur les deux appareils, rien n'est écrasé.</p>
+      <ol class="steps">
+        <li>Sur l'appareil où vous avez fait des saisies : <b>Exporter</b> → un fichier <code>.mescomptes</code> est créé.</li>
+        <li>Transférez ce fichier vers l'autre appareil : câble USB, Bluetooth, partage à proximité, clé USB…</li>
+        <li>Sur l'autre appareil : <b>Importer et fusionner</b> → choisissez le fichier, entrez le mot de passe.</li>
+        <li>Si les deux appareils ont des nouveautés, refaites l'opération dans l'autre sens.</li>
+      </ol>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="btnExport">Exporter</button>
+        <button class="btn ghost" id="btnImport">Importer et fusionner</button>
+        <input type="file" id="fileImport" accept=".mescomptes,.json,application/octet-stream,application/json" style="display:none">
+      </div>
+      <div class="box" id="syncInfo"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Cet appareil</h3>
+      <label for="devName">Nom de l'appareil (pour s'y retrouver)</label>
+      <div class="row"><input id="devName" class="grow" placeholder="ex. PC bureau, Téléphone"><button class="btn small" id="devSave">OK</button></div>
+      <p class="muted" style="font-size:.85rem">Le fichier d'export sert aussi de <b>sauvegarde</b> : gardez-en une copie récente. Si ce navigateur efface ses données, il suffit de réimporter le dernier fichier.</p>
+      <button class="btn red small" id="btnWipe">Effacer toutes les données de cet appareil</button>
+    </div>
+  </section>
+</main>
+
+<button class="btn fab" id="fab" title="Ajouter">+</button>
+<dialog id="dlg"><form id="dlgForm" novalidate></form></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ---------- Utilitaires ---------- */
+const KEY = 'mescomptes.v1';
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+const now = () => Date.now();
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const EUR = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+const fmt = n => EUR.format(n || 0);
+const r2 = n => Math.round((n || 0) * 100) / 100;
+const parseAmt = s => {
+  if (s == null || String(s).trim() === '') return 0;
+  const v = parseFloat(String(s).replace(/[\s €]/g, '').replace(',', '.'));
+  return isNaN(v) ? NaN : r2(v);
+};
+const fdate = d => d ? d.split('-').reverse().join('/') : '';
+const fshort = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const live = a => a.filter(x => !x.deleted);
+const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* ---------- Données ---------- */
+let S;
+let storageOK = true;
+function emptyState() { return { accounts: [], tx: [], health: [], meta: { deviceId: uid(), deviceName: '' } }; }
+function load() {
+  try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; storageOK = false; }
+  if (!S) S = emptyState();
+  S.accounts ||= []; S.tx ||= []; S.health ||= []; S.meta ||= {};
+  S.meta.deviceId ||= uid();
+}
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; }
+  catch (e) { storageOK = false; }
+}
+function save() { S.meta.lastChange = now(); persist(); render(); }
+function touch(o) { o.updatedAt = now(); return o; }
+
+/* ---------- Calculs ---------- */
+function opsFor(accId) {
+  const ops = [];
+  live(S.tx).filter(t => t.accountId === accId).forEach(t =>
+    ops.push({ date: t.date, label: t.label, note: t.note, amt: t.kind === 'credit' ? t.amount : -t.amount, src: 'tx', id: t.id }));
+  live(S.health).filter(h => h.accountId === accId).forEach(h => {
+    ops.push({ date: h.date, label: h.label, note: 'Santé' + (h.person ? ' · ' + h.person : ''), amt: -h.paid, src: 'h', id: h.id });
+    if (h.secuRecu && h.secu) ops.push({ date: h.secuDate || h.date, label: 'Remb. Sécu – ' + h.label, note: 'Santé', amt: h.secu, src: 'h', id: h.id });
+    if (h.mutRecu && h.mutuelle) ops.push({ date: h.mutDate || h.date, label: 'Remb. mutuelle – ' + h.label, note: 'Santé', amt: h.mutuelle, src: 'h', id: h.id });
+  });
+  ops.sort((a, b) => b.date.localeCompare(a.date) || (b.amt - a.amt));
+  return ops;
+}
+function balance(acc) { return r2((acc.initial || 0) + opsFor(acc.id).reduce((s, o) => s + o.amt, 0)); }
+function pendingFor(accId) {
+  return r2(live(S.health).filter(h => h.accountId === accId)
+    .reduce((s, h) => s + (!h.secuRecu ? h.secu || 0 : 0) + (!h.mutRecu ? h.mutuelle || 0 : 0), 0));
+}
+const reste = h => r2((h.paid || 0) - (h.secu || 0) - (h.mutuelle || 0));
+
+/* ---------- Navigation ---------- */
+let tab = 'comptes', curAcc = null, curMonth = 'all', hYear = String(new Date().getFullYear()), hPerson = '';
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'tab-' + tab));
+  render();
+});
+
+/* ---------- Rendu ---------- */
+function render() {
+  const w = $('#storageWarn');
+  if (!storageOK) { w.style.display = ''; w.innerHTML = "⚠️ Ce navigateur ne permet pas d'enregistrer les données. Elles seront perdues à la fermeture : <b>exportez</b> avant de quitter, ou ouvrez le fichier avec un autre navigateur (Firefox, Chrome, Edge)."; }
+  else w.style.display = 'none';
+  $('#hdrDevice').textContent = S.meta.deviceName || '';
+  const dirty = (S.meta.lastChange || 0) > (S.meta.lastExport || 0) && (S.accounts.length + S.tx.length + S.health.length) > 0;
+  $('#syncDot').innerHTML = dirty ? '<span class="dot" title="Modifications non exportées"></span>' : '';
+  renderComptes(); renderSante(); renderSynchro();
+  const fab = $('#fab');
+  fab.style.display = (tab === 'comptes' && curAcc) || tab === 'sante' ? 'block' : 'none';
+}
+
+function renderComptes() {
+  const accs = live(S.accounts).sort((a, b) => a.name.localeCompare(b.name));
+  if (!accs.find(a => a.id === curAcc)) curAcc = accs[0]?.id || null;
+  const total = accs.reduce((s, a) => s + balance(a), 0);
+  let h = accs.map(a => { const b = balance(a); return `<div class="acc ${a.id === curAcc ? 'on' : ''}" data-acc="${a.id}"><div class="n">${esc(a.name)}</div><div class="b ${b < 0 ? 'neg' : ''}">${fmt(b)}</div></div>`; }).join('');
+  if (accs.length > 1) h += `<div class="acc" style="cursor:default"><div class="n">Total</div><div class="b ${total < 0 ? 'neg' : ''}">${fmt(total)}</div></div>`;
+  h += `<div class="acc add" id="accAdd">+ Nouveau compte</div>`;
+  $('#accList').innerHTML = h;
+  $('#accList').querySelectorAll('[data-acc]').forEach(el => el.onclick = () => { curAcc = el.dataset.acc; curMonth = 'all'; render(); });
+  $('#accAdd').onclick = () => accountForm();
+
+  const det = $('#accDetail');
+  if (!curAcc) { det.innerHTML = `<div class="card empty">Commencez par créer un compte (compte courant, livret…).</div>`; return; }
+  const acc = S.accounts.find(a => a.id === curAcc);
+  const all = opsFor(curAcc);
+  const months = [...new Set(all.map(o => o.date.slice(0, 7)))].sort().reverse();
+  if (curMonth !== 'all' && !months.includes(curMonth)) curMonth = 'all';
+  const ops = curMonth === 'all' ? all : all.filter(o => o.date.startsWith(curMonth));
+  const cr = ops.filter(o => o.amt > 0).reduce((s, o) => s + o.amt, 0), db = ops.filter(o => o.amt < 0).reduce((s, o) => s - o.amt, 0);
+  const pend = pendingFor(curAcc), bal = balance(acc);
+  det.innerHTML = `
+    <div class="card">
+      <div class="row spread">
+        <div><div class="muted">${esc(acc.name)}</div><div class="big ${bal < 0 ? 'neg' : ''}">${fmt(bal)}</div>
+          ${pend ? `<div class="amber" style="font-size:.85rem">+ ${fmt(pend)} de remboursements santé en attente</div>` : ''}</div>
+        <button class="btn ghost small" id="accEdit">Modifier</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn green" id="addC">+ Crédit</button>
+        <button class="btn red" id="addD">− Débit</button>
+      </div>
+    </div>
+    <div class="card" style="padding:10px">
+      <div class="row spread" style="padding:0 4px 6px">
+        <select id="mSel" style="width:auto">
+          <option value="all">Toutes les opérations</option>
+          ${months.map(m => `<option value="${m}" ${m === curMonth ? 'selected' : ''}>${MONTHS[+m.slice(5) - 1]} ${m.slice(0, 4)}</option>`).join('')}
+        </select>
+        <div style="font-size:.85rem"><span class="pos">+${fmt(cr)}</span> · <span class="neg">−${fmt(db)}</span></div>
+      </div>
+      <ul class="ops">${ops.length ? ops.map(o => `
+        <li data-src="${o.src}" data-id="${o.id}">
+          <span class="d">${fshort(o.date)}</span>
+          <span class="l">${esc(o.label)}${o.note ? `<small>${esc(o.note)}</small>` : ''}</span>
+          <span class="a ${o.amt >= 0 ? 'pos' : 'neg'}">${o.amt >= 0 ? '+' : '−'}${fmt(Math.abs(o.amt))}</span>
+        </li>`).join('') : '<li class="empty" style="cursor:default;display:block">Aucune opération</li>'}</ul>
+    </div>`;
+  $('#accEdit').onclick = () => accountForm(acc);
+  $('#addC').onclick = () => txForm(null, 'credit');
+  $('#addD').onclick = () => txForm(null, 'debit');
+  $('#mSel').onchange = e => { curMonth = e.target.value; render(); };
+  det.querySelectorAll('li[data-id]').forEach(li => li.onclick = () => {
+    if (li.dataset.src === 'tx') txForm(S.tx.find(t => t.id === li.dataset.id));
+    else healthForm(S.health.find(x => x.id === li.dataset.id));
+  });
+}
+
+function renderSante() {
+  const hs = live(S.health);
+  const years = [...new Set([String(new Date().getFullYear()), ...hs.map(h => h.date.slice(0, 4))])].sort().reverse();
+  $('#hYear').innerHTML = `<option value="all">Toutes années</option>` + years.map(y => `<option ${y === hYear ? 'selected' : ''}>${y}</option>`).join('');
+  if (hYear === 'all') $('#hYear').value = 'all';
+  const persons = [...new Set(hs.map(h => h.person).filter(Boolean))].sort();
+  $('#hPerson').style.display = persons.length ? '' : 'none';
+  $('#hPerson').innerHTML = `<option value="">Toute la famille</option>` + persons.map(p => `<option ${p === hPerson ? 'selected' : ''}>${esc(p)}</option>`).join('');
+  const list = hs.filter(h => (hYear === 'all' || h.date.startsWith(hYear)) && (!hPerson || h.person === hPerson))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const sum = f => r2(list.reduce((s, h) => s + f(h), 0));
+  const paid = sum(h => h.paid || 0), secu = sum(h => h.secu || 0), mut = sum(h => h.mutuelle || 0);
+  const secuR = sum(h => h.secuRecu ? h.secu || 0 : 0), mutR = sum(h => h.mutRecu ? h.mutuelle || 0 : 0);
+  const wait = r2(secu - secuR + mut - mutR);
+  $('#hStats').innerHTML = `
+    <div class="stat"><div class="n">Total payé</div><div class="v">${fmt(paid)}</div></div>
+    <div class="stat"><div class="n">Sécurité sociale</div><div class="v">${fmt(secu)}</div></div>
+    <div class="stat"><div class="n">Mutuelle</div><div class="v">${fmt(mut)}</div></div>
+    <div class="stat main"><div class="n">Reste à ma charge</div><div class="v">${fmt(paid - secu - mut)}</div></div>
+    <div class="stat"><div class="n">En attente de remb.</div><div class="v ${wait ? 'amber' : ''}">${fmt(wait)}</div></div>`;
+  $('#hList').innerHTML = list.length ? list.map(h => {
+    const tags = [];
+    if (h.secu) tags.push(`<span class="tag ${h.secuRecu ? 'ok' : 'wait'}">Sécu ${h.secuRecu ? '✓' : '…'}</span>`);
+    if (h.mutuelle) tags.push(`<span class="tag ${h.mutRecu ? 'ok' : 'wait'}">Mutuelle ${h.mutRecu ? '✓' : '…'}</span>`);
+    return `<li data-id="${h.id}">
+      <span class="d">${fdate(h.date).slice(0, 5)}</span>
+      <span class="l">${esc(h.label)}${tags.join('')}<small>${h.person ? esc(h.person) + ' · ' : ''}payé ${fmt(h.paid)} · remb. ${fmt((h.secu || 0) + (h.mutuelle || 0))}</small></span>
+      <span class="a"><small class="muted" style="font-weight:400;font-size:.72rem;display:block;text-align:right">reste</small>${fmt(reste(h))}</span>
+    </li>`;
+  }).join('') : '<li class="empty" style="cursor:default;display:block">Aucune dépense de santé pour cette période</li>';
+  $('#hList').querySelectorAll('li[data-id]').forEach(li => li.onclick = () => healthForm(S.health.find(x => x.id === li.dataset.id)));
+}
+$('#hYear').onchange = e => { hYear = e.target.value; render(); };
+$('#hPerson').onchange = e => { hPerson = e.target.value; render(); };
+$('#hAdd').onclick = () => healthForm();
+$('#fab').onclick = () => tab === 'sante' ? healthForm() : txForm(null, 'debit');
+
+function renderSynchro() {
+  const m = S.meta, d = t => t ? new Date(t).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'jamais';
+  const n = live(S.accounts).length, t = live(S.tx).length, h = live(S.health).length;
+  $('#syncInfo').innerHTML = `
+    <div>Dernier export : <b>${d(m.lastExport)}</b></div>
+    <div>Dernier import : <b>${d(m.lastImport)}</b>${m.lastImportFrom ? ' (depuis « ' + esc(m.lastImportFrom) + ' »)' : ''}</div>
+    <div class="muted" style="margin-top:6px;font-size:.85rem">${n} compte(s), ${t} opération(s), ${h} dépense(s) santé sur cet appareil.</div>
+    ${(m.lastChange || 0) > (m.lastExport || 0) && (n + t + h) ? '<div class="amber" style="margin-top:6px">Des modifications n\'ont pas encore été exportées.</div>' : ''}`;
+  if (document.activeElement !== $('#devName')) $('#devName').value = m.deviceName || '';
+}
+
+/* ---------- Boîte de dialogue générique ---------- */
+function openDialog(html, onSubmit, onReady) {
+  const dlg = $('#dlg'), f = $('#dlgForm');
+  f.innerHTML = html;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(f).entries());
+    f.querySelectorAll('input[type=checkbox]').forEach(c => fd[c.name] = c.checked);
+    const err = await onSubmit(fd, f);
+    if (err) { toast(err); return; }
+    dlg.close();
+  };
+  f.querySelectorAll('[data-close]').forEach(b => b.onclick = () => dlg.close());
+  dlg.showModal();
+  if (onReady) onReady(f);
+  const first = f.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=date])');
+  if (first && window.matchMedia('(pointer:fine)').matches) first.focus();
+}
+const accOptions = (sel, allowNone) => (allowNone ? `<option value="">— Aucun —</option>` : '') +
+  live(S.accounts).sort((a, b) => a.name.localeCompare(b.name)).map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${esc(a.name)}</option>`).join('');
+
+/* ---------- Formulaires ---------- */
+function accountForm(acc) {
+  openDialog(`
+    <h2>${acc ? 'Modifier le compte' : 'Nouveau compte'}</h2>
+    <label>Nom du compte</label><input name="name" required value="${esc(acc?.name || '')}" placeholder="ex. Compte courant, Livret A">
+    <label>Solde de départ (€)</label><input name="initial" inputmode="decimal" value="${acc ? String(acc.initial || 0).replace('.', ',') : ''}" placeholder="0,00">
+    <div class="actions">
+      ${acc ? '<button type="button" class="btn red small left" id="delAcc">Supprimer</button>' : ''}
+      <button type="button" class="btn ghost" data-close>Annuler</button><button class="btn">Enregistrer</button>
+    </div>`,
+    fd => {
+      const name = fd.name.trim(), initial = parseAmt(fd.initial);
+      if (!name) return 'Donnez un nom au compte.';
+      if (isNaN(initial)) return 'Solde de départ invalide.';
+      if (acc) Object.assign(acc, { name, initial }), touch(acc);
+      else { const a = touch({ id: uid(), name, initial }); S.accounts.push(a); curAcc = a.id; }
+      save();
+    },
+    f => { const b = f.querySelector('#delAcc'); if (b) b.onclick = () => {
+      const n = live(S.tx).filter(t => t.accountId === acc.id).length;
+      if (!confirm(`Supprimer le compte « ${acc.name} »${n ? ` et ses ${n} opération(s)` : ''} ?\n(Les dépenses santé liées seront conservées, sans compte.)`)) return;
+      touch(acc).deleted = true;
+      S.tx.forEach(t => { if (t.accountId === acc.id && !t.deleted) touch(t).deleted = true; });
+      S.health.forEach(h => { if (h.accountId === acc.id && !h.deleted) { h.accountId = ''; touch(h); } });
+      $('#dlg').close(); save();
+    }; });
+}
+
+function txForm(tx, kind) {
+  if (!live(S.accounts).length) { toast("Créez d'abord un compte."); return; }
+  let k = tx?.kind || kind || 'debit';
+  openDialog(`
+    <h2>${tx ? "Modifier l'opération" : 'Nouvelle opération'}</h2>
+    <div class="seg" style="margin-top:8px"><button type="button" data-k="credit" class="c">+ Crédit</button><button type="button" data-k="debit" class="d">− Débit</button></div>
+    <label>Montant (€)</label><input name="amount" inputmode="decimal" required value="${tx ? String(tx.amount).replace('.', ',') : ''}" placeholder="0,00">
+    <label>Libellé</label><input name="label" value="${esc(tx?.label || '')}" placeholder="ex. Salaire, Courses, Loyer">
+    <div class="two">
+      <div><label>Date</label><input type="date" name="date" value="${tx?.date || today()}"></div>
+      <div><label>Compte</label><select name="accountId">${accOptions(tx?.accountId || curAcc)}</select></div>
+    </div>
+    <label>Note (facultatif)</label><input name="note" value="${esc(tx?.note || '')}">
+    <div class="actions">
+      ${tx ? '<button type="button" class="btn red small left" id="delTx">Supprimer</button>' : ''}
+      <button type="button" class="btn ghost" data-close>Annuler</button><button class="btn">Enregistrer</button>
+    </div>`,
+    fd => {
+      const amount = parseAmt(fd.amount);
+      if (isNaN(amount) || amount <= 0) return 'Indiquez un montant positif.';
+      if (!fd.date) return 'Indiquez une date.';
+      const data = { kind: k, amount, label: fd.label.trim() || (k === 'credit' ? 'Crédit' : 'Débit'), date: fd.date, accountId: fd.accountId, note: fd.note.trim() };
+      if (tx) Object.assign(tx, data), touch(tx); else S.tx.push(touch({ id: uid(), ...data }));
+      curAcc = fd.accountId; save();
+    },
+    f => {
+      const seg = () => f.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+      f.querySelectorAll('.seg button').forEach(b => b.onclick = () => { k = b.dataset.k; seg(); }); seg();
+      const d = f.querySelector('#delTx'); if (d) d.onclick = () => { if (confirm('Supprimer cette opération ?')) { touch(tx).deleted = true; $('#dlg').close(); save(); } };
+    });
+}
+
+function healthForm(h) {
+  const persons = [...new Set(live(S.health).map(x => x.person).filter(Boolean))];
+  const v = n => h && h[n] ? String(h[n]).replace('.', ',') : '';
+  openDialog(`
+    <h2>${h ? 'Modifier la dépense santé' : 'Nouvelle dépense santé'}</h2>
+    <label>Libellé</label><input name="label" required value="${esc(h?.label || '')}" placeholder="ex. Consultation Dr Martin, Pharmacie, Dentiste">
+    <div class="two">
+      <div><label>Date</label><input type="date" name="date" value="${h?.date || today()}"></div>
+      <div><label>Pour qui (facultatif)</label><input name="person" list="plist" value="${esc(h?.person || '')}"><datalist id="plist">${persons.map(p => `<option value="${esc(p)}">`).join('')}</datalist></div>
+    </div>
+    <label>Montant payé (€)</label><input name="paid" inputmode="decimal" required value="${v('paid')}" placeholder="0,00">
+    <div class="box">
+      <div class="two">
+        <div><label style="margin-top:0">Remb. Sécurité sociale (€)</label><input name="secu" inputmode="decimal" value="${v('secu')}" placeholder="0,00"></div>
+        <div><label style="margin-top:0">Reçu le</label><input type="date" name="secuDate" value="${h?.secuDate || ''}"></div>
+      </div>
+      <label class="chk"><input type="checkbox" name="secuRecu" ${h?.secuRecu ? 'checked' : ''}> Remboursement Sécu reçu</label>
+    </div>
+    <div class="box">
+      <div class="two">
+        <div><label style="margin-top:0">Remb. mutuelle (€)</label><input name="mutuelle" inputmode="decimal" value="${v('mutuelle')}" placeholder="0,00"></div>
+        <div><label style="margin-top:0">Reçu le</label><input type="date" name="mutDate" value="${h?.mutDate || ''}"></div>
+      </div>
+      <label class="chk"><input type="checkbox" name="mutRecu" ${h?.mutRecu ? 'checked' : ''}> Remboursement mutuelle reçu</label>
+    </div>
+    <label>Compte débité (facultatif)</label>
+    <select name="accountId">${accOptions(h ? h.accountId : (live(S.accounts).length === 1 ? curAcc : ''), true)}</select>
+    <div class="muted" style="font-size:.8rem;margin-top:4px">Si vous choisissez un compte, la dépense et les remboursements reçus y apparaissent automatiquement.</div>
+    <div class="box row spread"><span>Reste à ma charge</span><b id="rac" style="font-size:1.15rem">${fmt(h ? reste(h) : 0)}</b></div>
+    <div class="actions">
+      ${h ? '<button type="button" class="btn red small left" id="delH">Supprimer</button>' : ''}
+      <button type="button" class="btn ghost" data-close>Annuler</button><button class="btn">Enregistrer</button>
+    </div>`,
+    fd => {
+      const paid = parseAmt(fd.paid), secu = parseAmt(fd.secu), mutuelle = parseAmt(fd.mutuelle);
+      if (!fd.label.trim()) return 'Indiquez un libellé.';
+      if (isNaN(paid) || paid <= 0) return 'Indiquez le montant payé.';
+      if (isNaN(secu) || isNaN(mutuelle) || secu < 0 || mutuelle < 0) return 'Montant de remboursement invalide.';
+      if (!fd.date) return 'Indiquez une date.';
+      const data = { label: fd.label.trim(), date: fd.date, person: fd.person.trim(), paid, secu, mutuelle,
+        secuRecu: !!fd.secuRecu, secuDate: fd.secuRecu ? (fd.secuDate || today()) : fd.secuDate,
+        mutRecu: !!fd.mutRecu, mutDate: fd.mutRecu ? (fd.mutDate || today()) : fd.mutDate, accountId: fd.accountId };
+      if (h) Object.assign(h, data), touch(h); else S.health.push(touch({ id: uid(), ...data }));
+      save();
+    },
+    f => {
+      const upd = () => { const p = parseAmt(f.paid.value) || 0, s = parseAmt(f.secu.value) || 0, m = parseAmt(f.mutuelle.value) || 0; f.querySelector('#rac').textContent = fmt(p - s - m); };
+      ['paid', 'secu', 'mutuelle'].forEach(n => f[n].addEventListener('input', upd));
+      [['secuRecu', 'secuDate'], ['mutRecu', 'mutDate']].forEach(([c, d]) => f[c].addEventListener('change', () => { if (f[c].checked && !f[d].value) f[d].value = today(); }));
+      const d = f.querySelector('#delH'); if (d) d.onclick = () => { if (confirm('Supprimer cette dépense santé ?')) { touch(h).deleted = true; $('#dlg').close(); save(); } };
+    });
+}
+
+/* ---------- Chiffrement (AES-256-GCM, clé dérivée du mot de passe) ---------- */
+const te = new TextEncoder(), td = new TextDecoder();
+const b64 = buf => { let s = ''; new Uint8Array(buf).forEach(b => s += String.fromCharCode(b)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(pw, salt) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encrypt(obj, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(pw, salt);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(JSON.stringify(obj)));
+  return JSON.stringify({ app: 'mescomptes', v: 1, salt: b64(salt), iv: b64(iv), data: b64(ct) });
+}
+async function decrypt(text, pw) {
+  const p = JSON.parse(text);
+  if (p.app !== 'mescomptes') throw new Error('format');
+  const key = await deriveKey(pw, unb64(p.salt));
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(p.iv) }, key, unb64(p.data));
+  return JSON.parse(td.decode(pt));
+}
+const cryptoOK = () => !!(window.crypto && crypto.subtle);
+
+/* ---------- Fusion ---------- */
+function merge(incoming) {
+  const stats = { added: 0, updated: 0 };
+  ['accounts', 'tx', 'health'].forEach(col => {
+    const map = new Map(S[col].map(x => [x.id, x]));
+    (incoming[col] || []).forEach(r => {
+      const mine = map.get(r.id);
+      if (!mine) { map.set(r.id, r); if (!r.deleted) stats.added++; }
+      else if ((r.updatedAt || 0) > (mine.updatedAt || 0)) { map.set(r.id, r); stats.updated++; }
+    });
+    S[col] = [...map.values()];
+  });
+  return stats;
+}
+
+/* ---------- Export / Import ---------- */
+$('#btnExport').onclick = () => {
+  if (!cryptoOK()) { toast("Chiffrement indisponible dans ce navigateur."); return; }
+  openDialog(`
+    <h2>Exporter (fichier chiffré)</h2>
+    <p class="muted" style="margin:0">Choisissez un mot de passe. Il sera demandé pour importer le fichier sur l'autre appareil. Utilisez toujours le même : plus simple.</p>
+    <label>Mot de passe</label><input type="password" name="pw" autocomplete="new-password" required>
+    <label>Confirmer</label><input type="password" name="pw2" autocomplete="new-password" required>
+    <div class="actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn">Exporter</button></div>`,
+    async fd => {
+      if (fd.pw.length < 6) return 'Mot de passe trop court (6 caractères minimum).';
+      if (fd.pw !== fd.pw2) return 'Les deux mots de passe ne correspondent pas.';
+      const payload = { accounts: S.accounts, tx: S.tx, health: S.health, from: S.meta.deviceName || 'appareil', exportedAt: now() };
+      const txt = await encrypt(payload, fd.pw);
+      const d = new Date(), p = n => String(n).padStart(2, '0');
+      const name = `comptes-${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.mescomptes`;
+      const blob = new Blob([txt], { type: 'application/octet-stream' });
+      let file = null;
+      try { file = new File([blob], name, { type: 'application/octet-stream' }); } catch (e) {}
+      const canShare = file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] });
+      if (canShare) { setTimeout(() => shareDialog(file, blob, name), 50); return; }
+      downloadBlob(blob, name);
+      markExported(); toast('Fichier « ' + name + ' » créé (dossier Téléchargements).');
+    });
+};
+function markExported() { S.meta.lastExport = now(); persist(); render(); }
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+/* Le partage doit partir d'un vrai toucher : on affiche donc un bouton une fois le fichier chiffré prêt. */
+function shareDialog(file, blob, name) {
+  openDialog(`
+    <h2>Fichier prêt</h2>
+    <p class="muted" style="margin:0">« ${esc(name)} » est chiffré. Choisissez où l'envoyer : <b>Enregistrer dans Fichiers</b>, AirDrop, LocalSend…</p>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="dlBtn">Télécharger</button>
+      <button class="btn">Partager / Enregistrer</button>
+    </div>`,
+    async () => {
+      try { await navigator.share({ files: [file], title: name }); markExported(); toast('Fichier envoyé.'); }
+      catch (e) { if (e.name !== 'AbortError') { downloadBlob(blob, name); markExported(); } else return 'Partage annulé.'; }
+    },
+    f => { f.querySelector('#dlBtn').onclick = () => { downloadBlob(blob, name); markExported(); $('#dlg').close(); toast('Fichier téléchargé.'); }; });
+}
+$('#btnImport').onclick = () => { if (!cryptoOK()) { toast("Chiffrement indisponible dans ce navigateur."); return; } $('#fileImport').value = ''; $('#fileImport').click(); };
+$('#fileImport').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  const text = await file.text();
+  openDialog(`
+    <h2>Importer et fusionner</h2>
+    <p class="muted" style="margin:0">Fichier : <b>${esc(file.name)}</b></p>
+    <label>Mot de passe du fichier</label><input type="password" name="pw" autocomplete="current-password" required>
+    <div class="actions"><button type="button" class="btn ghost" data-close>Annuler</button><button class="btn">Importer</button></div>`,
+    async fd => {
+      let data;
+      try { data = await decrypt(text, fd.pw); }
+      catch (err) { return err.message === 'format' ? "Ce fichier n'est pas un export Mes Comptes." : 'Mot de passe incorrect ou fichier abîmé.'; }
+      const st = merge(data);
+      S.meta.lastImport = now(); S.meta.lastImportFrom = data.from || '';
+      persist(); render();
+      toast(st.added + st.updated ? `Fusion réussie : ${st.added} ajout(s), ${st.updated} mise(s) à jour.` : 'Déjà à jour : rien de nouveau.');
+    });
+};
+$('#devSave').onclick = () => { S.meta.deviceName = $('#devName').value.trim(); persist(); render(); toast('Nom enregistré.'); };
+$('#btnWipe').onclick = () => {
+  if (!confirm('Effacer TOUTES les données de cet appareil ?\nPensez à exporter avant si vous voulez les garder.')) return;
+  if (!confirm('Vraiment sûr ? Cette action est définitive sur cet appareil.')) return;
+  const keep = { deviceId: S.meta.deviceId, deviceName: S.meta.deviceName };
+  S = emptyState(); S.meta = { ...S.meta, ...keep }; persist(); curAcc = null; render(); toast('Données effacées.');
+};
+
+/* ---------- Démarrage ---------- */
+load();
+try { localStorage.setItem(KEY + '.test', '1'); localStorage.removeItem(KEY + '.test'); } catch (e) { storageOK = false; }
+render();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+/* Mode application installée (hors ligne) */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+/* Conseil d'installation sur iPhone / iPad */
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+if (isIOS && !standalone) $('#iosHint').style.display = '';
+window.addEventListener('beforeunload', e => {
+  if (!storageOK && (S.accounts.length + S.tx.length + S.health.length)) { e.preventDefault(); e.returnValue = ''; }
+});
+</script>
+</body>
+</html>
